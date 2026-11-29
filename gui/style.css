@@ -1,0 +1,1049 @@
+/*
+ * TeamTask — feuille de style.
+ *
+ * Plan du fichier
+ *   1. Variables (palette, ombres)
+ *   2. Base (réinitialisation, typographie, mise en page générale)
+ *   3. Boutons
+ *   4. Formulaires
+ *   5. Fenêtres modales
+ *   6. Barre de filtres, composant <multi-select>, vues enregistrées
+ *   7. Liste des tâches et panneau de détail
+ *   8. Planning (scheduler DayPilot) et absences
+ *   9. Vue « charge »
+ *  10. Configuration (administrateur) et import
+ *  11. Notifications (toasts)
+ *  12. Utilitaires
+ *
+ * Toutes les couleurs sont déclarées dans :root et utilisées via var(--...) : aucune couleur « en dur »
+ * dans les règles. Les classes utilisées par le JavaScript ou par le HTML ne doivent pas être renommées
+ * sans mettre à jour gui/js/ (voir tests/js).
+ */
+
+/* ==========================================
+   1. VARIABLES
+   ========================================== */
+:root {
+    /* ---- Neutres / fond / texte ---- */
+    --background: hsl(228, 45.5%, 97.8%);
+    --surface: hsl(0, 0%, 100%);
+    --font: hsl(215, 27.91%, 16.86%);
+    --element-border: hsl(0, 0%, 86.67%);
+    --surface-alt: hsl(220, 14.29%, 96%);
+    --surface-muted: hsl(220, 14.29%, 90%);
+    --panel-center-border: hsl(0, 0%, 80%);
+
+    /* ---- Texte secondaire (gris) ---- */
+    --text-muted: hsl(220, 8.94%, 46.08%);
+    --text-muted-light: hsl(220, 8.94%, 60%);
+    --text-muted-extra-light: hsl(220, 8.94%, 80%);
+    --text-help: hsl(0, 0%, 33.33%);
+
+    /* ---- Boutons gris (secondaires) ---- */
+    --gris-bg: hsl(214.29, 31.82%, 91.37%);
+    --gris-bg-hover: hsl(214.29, 31.82%, 86.37%);
+
+    /* ---- Accent ---- */
+    --accent: hsl(229.47, 83.41%, 60%);
+    --accent-soft: hsl(229.47, 83.41%, 65%);
+    --accent-extra-soft: hsl(229.47, 83.41%, 95%);
+
+    /* ---- États (succès / avertissement / erreur) ---- */
+    --success: hsl(142.13, 74.22%, 40.27%);
+    --success-soft: hsl(142, 70%, 94%);
+    --success-text: hsl(142.13, 76.22%, 30%);
+
+    --warning: hsl(38, 92%, 50%);
+    --warning-soft: hsl(38, 92%, 90%);
+    --warning-text: hsl(32, 81%, 35%);
+
+    --error: hsl(0, 72%, 51%);
+    --error-soft: hsl(0, 84%, 92%);
+    --error-text: hsl(0, 70%, 45%);
+
+    /* ---- Encart d'impact (configuration) ---- */
+    --impact-border: hsl(28, 80%, 52%);
+    --impact-bg: hsl(33, 73%, 94%);
+
+    /* ---- Planning / scheduler ---- */
+    --scheduler-current-week-header: hsl(44.83, 100%, 85%);
+    --scheduler-current-week-cell: hsl(44.83, 100%, 95%);
+    --conflit-cell: hsl(0, 0%, 80%);
+
+    /* ---- Ombres / voile ---- */
+    --shadow: hsla(0, 0%, 0%, 0.1);
+    --shadow-strong: hsla(0, 0%, 0%, 0.2);
+    --overlay: hsla(0, 0%, 0%, 0.5);
+    --card-shadow: 0 10px 9px 2px var(--shadow);
+}
+
+/* ==========================================
+   2. BASE
+   ========================================== */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background-color: var(--background);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--font);
+    height: 100%;
+}
+
+/* Masque l'interface tant que les textes de la langue courante ne sont pas appliqués (voir js/i18n.js) */
+body.i18n-pending {
+    visibility: hidden;
+}
+
+svg {
+    display: block;
+}
+
+h1 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+h2 {
+    margin: 0;
+    color: var(--accent);
+}
+
+p {
+    color: var(--text-muted);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+/* ---- Mise en page générale ---- */
+.app {
+    display: flex;
+    height: 100vh;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+.panel-left {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 5rem;
+    padding: 1rem;
+}
+
+.panel-center {
+    flex: 1;
+    overflow-y: auto;
+    border-left: 1px solid var(--panel-center-border);
+    border-right: 1px solid var(--panel-center-border);
+    padding: 0.5rem 1rem 2.5rem;
+}
+
+/* ---- Indicateur de synchronisation ---- */
+.sync-indicator {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.sync-indicator.active {
+    opacity: 1;
+}
+
+.sync-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--surface-muted);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    animation: sync-spin 0.8s linear infinite;
+}
+
+@keyframes sync-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   3. BOUTONS
+   ========================================== */
+.btn {
+    /* Couleurs par défaut (accent principal), redéfinissables via --btn-bg / --btn-hover sur un bouton précis. */
+    --btn-bg: var(--accent);
+    --btn-hover: var(--accent-soft);
+    letter-spacing: inherit;
+    font-family: inherit;
+    font-size: 100%;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    background: var(--btn-bg);
+    color: var(--surface);
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    transition: transform 0.2s;
+}
+
+/* Le triangle ::after glisse au survol et au clic. */
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--btn-hover);
+    clip-path: polygon(0% 0%, calc(100% - 15px) 0%, 100% 50%, calc(100% - 15px) 100%, 0% 100%);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: -1;
+}
+
+.btn:hover::after {
+    transform: translateX(-85%);
+}
+
+.btn:active::after,
+.btn.active::after {
+    transform: translateX(-10%);
+}
+
+.btn:active,
+.btn.active {
+    transform: scale(0.95);
+}
+
+.btn.gris {
+    color: var(--text-muted);
+    --btn-bg: var(--gris-bg);
+    --btn-hover: var(--gris-bg-hover);
+}
+
+.btn.green {
+    color: var(--success);
+}
+
+.btn.red {
+    color: var(--error);
+}
+
+/* ==========================================
+   4. FORMULAIRES
+   ========================================== */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.field label {
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.field input,
+.field textarea,
+.field select {
+    padding: 0.8rem;
+    border: 1px solid var(--element-border);
+    border-radius: 6px;
+}
+
+.field input[type="checkbox"] {
+    width: auto;
+    align-self: flex-start;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding: 0.3rem 0;
+}
+
+.checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+}
+
+.checkbox-item input {
+    width: auto;
+}
+
+/* ==========================================
+   5. FENÊTRES MODALES
+   ========================================== */
+.modal {
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+    box-shadow: 0 10px 25px var(--shadow);
+}
+
+.modal::backdrop {
+    background: var(--overlay);
+    backdrop-filter: blur(2px);
+}
+
+.modal-content {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.modal-wide .modal-content {
+    width: min(1100px, 92vw);
+    height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+/* ==========================================
+   6. BARRE DE FILTRES, <multi-select>, VUES ENREGISTRÉES
+   ========================================== */
+.filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--element-border);
+    background-color: var(--surface);
+    padding: 1rem;
+    box-shadow: var(--card-shadow);
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--element-border);
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.filter-selects {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Filtres de plage / oui-non / texte */
+.filter-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.filter-input input,
+.filter-input select {
+    padding: 0.4rem;
+    border: 1px solid var(--element-border);
+    border-radius: 6px;
+}
+
+.filter-input input[type="number"] {
+    width: 6rem;
+}
+
+#resetFiltersBtn {
+    padding: 0.5rem 0.7rem;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+/* Vues enregistrées */
+.view-bar {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    margin-right: 0.5rem;
+}
+
+.view-bar select {
+    min-width: 10rem;
+    padding: 0.4rem;
+    border: 1px solid var(--element-border);
+    border-radius: 6px;
+}
+
+/* Composant <multi-select> (voir ui-kit.js) */
+multi-select {
+    display: block;
+    flex: 1;
+    min-width: 120px;
+}
+
+.ms-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--element-border);
+    background: var(--surface-alt);
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ms-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ms-panel {
+    margin: 0;
+    inset: auto;  /* annule le centrage par défaut de [popover] */
+    padding: 0.25rem;
+    border: 1px solid var(--element-border);
+    border-radius: 0.5rem;
+    background: var(--surface-alt);
+    color: inherit;
+    font-size: 0.85rem;
+    overflow-y: auto;
+    box-shadow: 0 4px 16px var(--shadow-strong);
+}
+
+.ms-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ms-item:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* ==========================================
+   7. LISTE DES TÂCHES ET PANNEAU DE DÉTAIL
+   ========================================== */
+.task-adder {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 1.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--surface);
+    padding: 1rem;
+    box-shadow: var(--card-shadow);
+    gap: 0.5rem;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.task-list-empty {
+    text-align: center;
+    color: var(--text-muted-light);
+    padding: 2rem;
+    font-style: italic;
+}
+
+.task-list-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: 0.5rem;
+    border-left: 4px solid var(--accent);
+    background-color: var(--surface);
+    padding: 1rem;
+    box-shadow: var(--card-shadow);
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+/* Tâche terminée (doit rester APRÈS .task-list-card : même spécificité) */
+.terminer {
+    border-left: 4px solid var(--success);
+    opacity: 0.6;
+}
+
+.line-through {
+    text-decoration-line: line-through;
+}
+
+.task-list-card-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--task-field-count, 9), minmax(80px, 1fr));
+    gap: 0.75rem 1.25rem;
+    align-items: start;
+    flex: 1;
+    min-width: 0;
+}
+
+.task-list-card-main-container {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--surface-alt);
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
+.task-list-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.task-list-card-text-titre {
+    font-weight: 500;
+}
+
+/* Description dépliable (la classe `is-open` est posée sur .task-list-card-main-container) */
+.toggle-icon {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    padding: 0.25rem;
+    display: inline-block;
+    user-select: none;
+}
+
+.toggle-icon.disabled {                 /* garde la place de la flèche quand il n'y a pas de description */
+    width: 0.6rem;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.task-list-card-info {
+    display: none;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    margin-top: 0.5rem;
+    padding-left: 1.6rem;               /* aligné sous le titre */
+}
+
+.is-open .task-list-card-info {
+    display: block;
+}
+
+.is-open .toggle-icon {
+    transform: rotate(90deg);           /* ▶ devient ▼ */
+}
+
+.task-numid-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    background: var(--accent-extra-soft);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.task-list-card-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted-light);
+}
+
+.task-list-card-field-label,
+.task-list-card-field-text {
+    font-size: 0.7rem;
+}
+
+.task-list-card-btn {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.task-list-card-btn-template {
+    border-radius: 9999px;
+    padding: 0.5rem;
+    background-color: transparent;
+}
+
+.task-list-card-btn-template:hover {
+    background-color: var(--surface-alt);
+}
+
+/* ---- Panneau de détail (coulisse à droite) et formulaires générés ---- */
+.panel-detail {
+    position: fixed;
+    right: -700px;                      /* caché à droite */
+    width: 700px;
+    height: 100%;
+    background: var(--surface);
+    box-shadow: -5px 0 15px var(--shadow);
+    transition: 0.3s ease-in-out;
+    padding: 1.5rem 0 1.5rem 1.5rem;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden;
+}
+
+.panel-detail.active {
+    right: 0;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    margin-right: 1.5rem;
+}
+
+.detail-header-right {
+    display: flex;
+    gap: 1rem;
+}
+
+.detail-body {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding-right: 1rem;
+    overflow-y: auto;
+}
+
+.modal .detail-body {
+    max-height: 65vh;
+}
+
+.span2 {
+    grid-column: span 2;
+}
+
+/* ==========================================
+   8. PLANNING (DayPilot) ET ABSENCES
+   ========================================== */
+/* `.scheduler_default` est injectée par DayPilot sur ses propres éléments : on force box-sizing et
+   border-spacing à l'intérieur du composant tiers. */
+.scheduler_default *,
+.scheduler_default *::before,
+.scheduler_default *::after {
+    box-sizing: border-box !important;
+}
+
+.scheduler_default table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+.scheduler-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.scheduler-header .btn {
+    padding: 5px 15px;
+    font-size: 0.9rem;
+}
+
+/* Double vue : annuel (haut) + hebdomadaire (bas) */
+.scheduler-split {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    /* 100vh moins l'en-tête de page et le padding de .panel-center : les deux volets se partagent la hauteur
+       disponible sans faire défiler la page entière. */
+    height: calc(100vh - 150px);
+    min-height: 500px;
+}
+
+.scheduler-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;                      /* nécessaire pour que flex-basis soit respecté avec overflow */
+}
+
+.scheduler-pane-top {
+    flex: 0 0 42%;
+    margin-bottom: 1rem;
+}
+
+.scheduler-pane-bottom {
+    flex: 1 1 58%;
+}
+
+.scheduler-pane .scheduler-header {
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+}
+
+#dpYear,
+#dpWeek,
+#dpConge {
+    background-color: var(--surface);
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+}
+
+.current-week-header {
+    background-color: var(--scheduler-current-week-header) !important;
+    font-weight: bold;
+}
+
+.current-week-cell {
+    background-color: var(--scheduler-current-week-cell) !important;
+}
+
+.conflit-week-cell {
+    background-color: var(--conflit-cell) !important;
+}
+
+/* ==========================================
+   9. VUE « CHARGE »
+   ========================================== */
+.workload-table-scroll {
+    overflow-x: auto;
+    border-radius: 8px;
+    position: relative;                 /* référentiel du sticky */
+}
+
+.workload-table {
+    width: 100%;
+    min-width: max-content;
+    border-collapse: separate !important;   /* nécessaire pour que le sticky calcule le décalage */
+    border-spacing: 0;
+    background: var(--surface);
+    border-radius: 8px;                 /* pas d'overflow: hidden : il casserait le sticky */
+    box-shadow: var(--card-shadow);
+}
+
+.workload-table th,
+.workload-table td {
+    padding: 0.65rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--surface-alt);
+    font-size: 0.85rem;
+}
+
+.workload-table thead th {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+}
+
+/* Première colonne figée au défilement horizontal */
+.workload-table th.workload-row-label,
+.workload-table td.workload-row-label {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 10 !important;             /* au-dessus des cellules colorées */
+    background-color: var(--surface) !important;    /* fond opaque : masque les données qui défilent dessous */
+    box-shadow: 3px 0 5px -2px var(--shadow);
+}
+
+.workload-table thead th.workload-row-label {
+    z-index: 11 !important;             /* au-dessus du corps figé */
+    background-color: var(--surface-alt) !important;
+}
+
+.workload-row-label {
+    text-align: left !important;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.workload-cell {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.charge-none { color: var(--text-muted-extra-light); }
+.charge-normal { background: var(--success-soft); color: var(--success-text); }
+.charge-high { background: var(--warning-soft); color: var(--warning-text); }
+.charge-full { background: var(--error-soft); color: var(--error-text); }
+
+.workload-conge {
+    background: var(--accent-extra-soft);
+    color: var(--accent);
+}
+
+.workload-current-week {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    position: relative;
+}
+
+thead .workload-current-week {
+    background: var(--accent) !important;
+    color: var(--surface) !important;
+}
+
+.workload-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.workload-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.workload-legend-item .workload-cell {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+}
+
+/* ==========================================
+   10. CONFIGURATION (ADMINISTRATEUR) ET IMPORT
+   ========================================== */
+.admin-tabs,
+.admin-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+}
+
+.admin-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.admin-body input,
+.admin-body select {
+    padding: 0.4rem;
+    border: 1px solid var(--element-border);
+    border-radius: 6px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    text-align: left;
+    padding: 0.4rem 0.5rem;
+    vertical-align: middle;
+}
+
+.admin-table tr {
+    border-bottom: 1px solid var(--element-border);
+}
+
+.admin-table tr.archived {
+    opacity: 0.55;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+    justify-content: end;
+}
+
+.admin-actions .btn {
+    padding: 0.5rem;
+}
+
+.admin-editor {
+    border: 1px solid var(--panel-center-border);
+    border-radius: 6px;
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.admin-lang {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.admin-lang > span {
+    min-width: 9rem;
+    font-size: 0.85rem;
+    color: var(--text-help);
+}
+
+.admin-lang input,
+.admin-lang select {
+    flex: 1;
+}
+
+.admin-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+}
+
+.admin-help {
+    color: var(--text-help);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.admin-impact {
+    border: 1px solid var(--impact-border);
+    background: var(--impact-bg);
+    border-radius: 6px;
+    padding: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.admin-impact ul {
+    margin: 0.4rem 0 0.8rem 1.2rem;
+}
+
+/* ==========================================
+   11. NOTIFICATIONS (voir ui-kit.js — showToast())
+   ========================================== */
+toast-stack,
+toast-stack[popover] {
+    position: fixed;
+    inset: auto 20px 20px auto;
+    margin: 0;
+    border: none;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    color: inherit;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    pointer-events: none;
+    width: min(640px, 92vw);
+}
+
+.toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 4px 16px var(--shadow);
+    pointer-events: auto;
+    animation: toast-in 0.2s ease-out;
+}
+
+.toast-leaving {
+    animation: toast-out 0.2s ease-in forwards;
+}
+
+.toast-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+
+.toast-message {
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--font);
+    white-space: pre-line;              /* respecte les \n éventuels du message */
+    overflow-wrap: anywhere;            /* chemins de fichiers et messages techniques sans espaces */
+    max-height: 45vh;
+    overflow-y: auto;
+    user-select: text;                  /* le message peut être sélectionné et copié */
+}
+
+.toast-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted-light);
+    font-size: 0.85rem;
+    line-height: 1;
+    padding: 2px;
+}
+
+.toast-close:hover {
+    color: var(--font);
+}
+
+/* Variantes par type : la classe `toast-<type>` est posée sur la notification et sur son icône (voir ui-kit.js) */
+.toast-info { border-left-color: var(--accent); color: var(--accent); }
+.toast-success { border-left-color: var(--success); color: var(--success); }
+.toast-error { border-left-color: var(--error); color: var(--error); }
+.toast-warning { border-left-color: var(--warning); color: var(--warning); }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toast-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(10px); }
+}
+
+/* ==========================================
+   12. UTILITAIRES
+   ========================================== */
+.margin-top {
+    margin-top: 1rem;
+}

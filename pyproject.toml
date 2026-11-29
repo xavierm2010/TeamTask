@@ -1,0 +1,12 @@
+# Configuration des outils de développement (l'application elle-même n'est pas un paquet installable).
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["gui/vendor", "tests/js/node_modules"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]            # erreurs de syntaxe et pyflakes : pas de débat de style
+
+[tool.ruff.lint.per-file-ignores]
+"teamtask/schema/types/__init__.py" = ["F401"]     # importe les types pour les enregistrer
+"tests/scenario_facade.py" = ["F401"]

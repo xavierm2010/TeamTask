@@ -1,0 +1,7 @@
+{
+  "name": "teamtask-frontend-tests",
+  "private": true,
+  "description": "Tests de fumée du frontend (optionnels : nécessitent Node.js 18+)",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

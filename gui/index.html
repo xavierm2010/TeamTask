@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>TeamTask</title>
+</head>
+<body class="i18n-pending">
+    <div class="app">
+        
+        <div class="panel-left">
+            <button class="btn icon" data-view="tasks" onclick="switchView('tasks')" data-i18n-title="nav.tasks"><tache-icon></tache-icon></button>
+            <button class="btn icon" data-view="scheduler" onclick="switchView('scheduler')" data-i18n-title="nav.planning" data-module-title="planning"><calendar-icon></calendar-icon></button>
+            <button class="btn icon" data-view="workload" onclick="switchView('workload')" data-i18n-title="nav.workload" data-module-title="workload"><charge-icon></charge-icon></button>
+            <button class="btn icon" data-view="conges" onclick="switchView('conges')" data-i18n-title="nav.leave" data-module-title="absences"><conge-icon></conge-icon></button>
+            <button class="btn icon" data-view="trash" onclick="switchView('trash')" data-i18n-title="nav.trash"><trash-icon></trash-icon></button>
+            <hr style="width: 100%; border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
+            <button class="btn icon" onclick="openSettings()" data-i18n-title="nav.settings"><param-icon></param-icon></button>
+        </div>
+
+        <div class="panel-center">
+            <header>
+                <h1>TeamTask</h1>
+                <div id="syncIndicator" class="sync-indicator" data-i18n-title="sync.inProgress">
+                    <span class="sync-spinner"></span>
+                </div>
+            </header>
+
+            <div id="view-tasks" class="view-section" style="display: block;">
+                <div class="task-adder">
+                    <button onclick="openCreateTask()" class="btn" data-i18n="tasks.add"></button>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="view-bar" id="viewBar"></div>
+                    <input type="text" id="searchInput" class="search-input" data-i18n-placeholder="tasks.search">
+                    <div class="filter-selects" id="filterSelects"></div>
+                </div>
+
+                <div id="taskList" class="task-list"></div>
+            </div>
+
+            <div id="view-scheduler" class="view-section scheduler-split" style="display: none;">
+                <div class="scheduler-pane scheduler-pane-top">
+                    <div class="scheduler-header">
+                        <h2 data-i18n="planning.yearTitle" data-module-title="planning"></h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn" onclick="ChangeYear(-1)" data-i18n="common.previous"></button>
+                            <button class="btn" onclick="ChangeYear(1)" data-i18n="common.next"></button>
+                        </div>
+                    </div>
+                    <div id="dpYear"></div>
+                </div>
+
+                <div class="scheduler-pane scheduler-pane-bottom">
+                    <div class="scheduler-header">
+                        <h2><span data-i18n="planning.weekOf"></span> <span id="weekRangeLabel"></span></h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn" onclick="changeWeek(-1)" data-i18n="common.previous"></button>
+                            <button class="btn" onclick="goToCurrentWeek()" data-i18n="common.today"></button>
+                            <button class="btn" onclick="changeWeek(1)" data-i18n="common.next"></button>
+                        </div>
+                    </div>
+                    <div id="dpWeek"></div>
+                </div>
+            </div>
+
+            <div id="view-workload" class="view-section" style="display: none;">
+                <div class="scheduler-header">
+                    <h2><span data-i18n="workload.title" data-module-title="workload"></span> — <span id="workloadYearLabel"></span></h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="changeWorkloadYear(-1)" data-i18n="common.previous"></button>
+                        <button class="btn" onclick="goToCurrentWorkloadYear()" data-i18n="common.today"></button>
+                        <button class="btn" onclick="changeWorkloadYear(1)" data-i18n="common.next"></button>
+                    </div>
+                </div>
+                <div id="workloadTableContainer"></div>
+            </div>
+
+            <div id="view-conges" class="view-section" style="display: none;">
+                <div class="scheduler-header">
+                    <h2><span data-i18n="leave.title" data-module-title="absences"></span> — <span id="congeYearLabel"></span></h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="ChangeCongeYear(-1)" data-i18n="common.previous"></button>
+                        <button class="btn" onclick="goToCurrentCongeYear()" data-i18n="common.today"></button>
+                        <button class="btn" onclick="ChangeCongeYear(1)" data-i18n="common.next"></button>
+                    </div>
+                </div>
+                <div id="dpConge"></div>
+            </div>
+
+            <div id="view-trash" class="view-section" style="display: none;">
+                <div class="scheduler-header"><h2 data-i18n="trash.title"></h2></div>
+                <div id="trashContainer"></div>
+            </div>
+        </div>
+
+        <div id="detailPanel" class="panel-detail">
+            <div class="detail-header">
+                <h2><span data-i18n="detail.title"></span> <span id="detailNumIdBadge" class="task-numid-badge"></span></h2>
+                <div class="detail-header-right">
+                    <button onclick="saveChanges()" class="btn" data-i18n="common.save"></button>
+                    <button onclick="closeDetail()" class="btn gris">✕</button>
+                </div>
+            </div>
+            <div class="detail-body" id="detailBody"></div>
+        </div>
+
+        <dialog id="recordModal" class="modal">
+            <div class="modal-content">
+                <h2 id="recordModalTitle"></h2>
+                <div class="detail-body" id="recordForm"></div>
+                <div class="modal-actions">
+                    <button onclick="saveRecordModal()" class="btn margin-top" data-i18n="common.save"></button>
+                    <button onclick="document.getElementById('recordModal').close()" class="btn gris margin-top" data-i18n="common.cancel"></button>
+                    <button id="btnDeleteRecord" onclick="deleteRecordModal()" class="btn red margin-top" style="display:none" data-i18n="common.delete"></button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="settingsModal" class="modal">
+            <div class="modal-content">
+                <h2 data-i18n="settings.title"></h2>
+                <input-label id="syncPathInput" data-i18n-label="settings.syncPath"></input-label>
+                <div class="field">
+                    <label for="languageSelect" data-i18n="settings.language"></label>
+                    <select id="languageSelect"></select>
+                </div>
+                <button id="btnOpenImport" onclick="openImport()" class="btn gris margin-top" data-i18n="import.open"></button>
+                <button id="btnOpenAdmin" onclick="document.getElementById('settingsModal').close(); openAdmin()" class="btn gris margin-top" style="display:none" data-i18n="admin.open"></button>
+                <div class="modal-actions">
+                    <button onclick="saveSettingsClick()" class="btn margin-top" data-i18n="common.save"></button>
+                    <button onclick="document.getElementById('settingsModal').close()" class="btn gris margin-top" data-i18n="common.cancel"></button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="viewModal" class="modal">
+            <div class="modal-content">
+                <h2 data-i18n="views.saveTitle"></h2>
+                <div class="field"><label for="viewName" data-i18n="views.name"></label><input type="text" id="viewName" maxlength="60"></div>
+                <div class="modal-actions">
+                    <button id="btnViewSave" onclick="saveCurrentView(false)" class="btn margin-top" data-i18n="common.save"></button>
+                    <button id="btnViewSaveNew" onclick="saveCurrentView(true)" class="btn gris margin-top" data-i18n="views.saveNew"></button>
+                    <button id="btnViewDelete" onclick="deleteCurrentView()" class="btn red margin-top" data-i18n="common.delete"></button>
+                    <button onclick="document.getElementById('viewModal').close()" class="btn gris margin-top" data-i18n="common.cancel"></button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="importModal" class="modal modal-wide">
+            <div class="modal-content">
+                <h2 data-i18n="import.title"></h2>
+                <div id="importBody" class="admin-body"></div>
+                <div class="modal-actions">
+                    <button onclick="document.getElementById('importModal').close()" class="btn gris margin-top" data-i18n="common.close"></button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="adminModal" class="modal modal-wide">
+            <div class="modal-content">
+                <h2 data-i18n="admin.title"></h2>
+                <div id="adminTabs" class="admin-tabs"></div>
+                <div id="adminImpact" class="admin-impact" style="display:none"></div>
+                <div id="adminBody" class="admin-body"></div>
+                <div class="modal-actions">
+                    <button onclick="document.getElementById('adminModal').close()" class="btn gris margin-top" data-i18n="common.close"></button>
+                </div>
+            </div>
+        </dialog>
+
+    </div>
+
+    <script>
+        /*
+         * Chargement SÉQUENTIEL des scripts, puis démarrage.
+         * Le serveur HTTP local de pywebview traite les requêtes une par une avec une file d'attente très courte :
+         * demander 17 fichiers en parallèle provoquait des ERR_CONNECTION_REFUSED aléatoires. Ici une seule
+         * requête à la fois, avec quelques reprises en cas d'échec passager.
+         * L'application démarre (startApp, dans js/app.js) quand TOUS les scripts sont chargés ET que l'API Python
+         * est prête (événement pywebviewready, ou méthodes déjà présentes).
+         */
+        (function () {
+            var SCRIPTS = [
+                'vendor/daypilot-all.src.js',
+                'js/ui-kit.js',
+                'js/i18n.js',
+                'js/core.js',
+                'js/schema-ui.js',
+                'js/forms.js',
+                'js/app.js',
+                'js/views/tasks.js',
+                'js/views/saved-views.js',
+                'js/views/planning.js',
+                'js/views/workload.js',
+                'js/views/leave.js',
+                'js/views/activity.js',
+                'js/views/trash.js',
+                'js/settings.js',
+                'js/import.js',
+                'js/admin.js',
+                'js/events.js'
+            ];
+            var MAX_ATTEMPTS = 6;
+            var scriptsLoaded = false, apiReady = false, started = false, poll = null;
+
+            function isApiReady() {
+                return apiReady || !!(window.pywebview && window.pywebview.api && typeof window.pywebview.api.get_ui_schema === 'function');
+            }
+            function start() {
+                if (started || !scriptsLoaded || !isApiReady()) return;
+                started = true;
+                window.__ttStarted = true;
+                if (poll) clearInterval(poll);
+                window.startApp();
+            }
+            window.addEventListener('pywebviewready', function () { apiReady = true; start(); });
+            poll = setInterval(start, 100);
+
+            function fail(src) {
+                var box = document.createElement('pre');
+                box.style.cssText = 'margin:2rem;padding:1rem;border:2px solid #c0392b;white-space:pre-wrap;font:14px monospace';
+                box.textContent = 'TeamTask: unable to load ' + src + ' after ' + MAX_ATTEMPTS + ' attempts / impossible de charger ce fichier.';
+                document.body.classList.remove('i18n-pending');
+                document.body.appendChild(box);
+            }
+            function load(i, attempt) {
+                if (i >= SCRIPTS.length) { scriptsLoaded = true; start(); return; }
+                var el = document.createElement('script');
+                el.src = SCRIPTS[i];
+                el.onload = function () { load(i + 1, 1); };
+                el.onerror = function () {
+                    el.remove();
+                    if (attempt >= MAX_ATTEMPTS) { fail(SCRIPTS[i]); return; }
+                    setTimeout(function () { load(i, attempt + 1); }, 150 * attempt);
+                };
+                document.body.appendChild(el);
+            }
+            load(0, 1);
+        })();
+    </script>
+</body>
+</html>

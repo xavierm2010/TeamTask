@@ -1,0 +1,607 @@
+{
+  "format": 2,
+  "revision": 1,
+  "updated_at": "",
+  "optionsets": [
+    {
+      "id": "status",
+      "label": {
+        "en": "Status",
+        "fr": "Statut"
+      },
+      "options": [
+        {
+          "id": "todo",
+          "label": {
+            "en": "To do",
+            "fr": "À faire"
+          },
+          "active": true,
+          "semantic": "initial",
+          "attrs": {}
+        },
+        {
+          "id": "in_progress",
+          "label": {
+            "en": "In progress",
+            "fr": "En cours"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "on_hold",
+          "label": {
+            "en": "On hold",
+            "fr": "En pause"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "done",
+          "label": {
+            "en": "Done",
+            "fr": "Terminé"
+          },
+          "active": true,
+          "semantic": "final",
+          "attrs": {}
+        }
+      ]
+    },
+    {
+      "id": "priority",
+      "label": {
+        "en": "Priority",
+        "fr": "Priorité"
+      },
+      "options": [
+        {
+          "id": "high",
+          "label": {
+            "en": "High",
+            "fr": "Haute"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "medium",
+          "label": {
+            "en": "Medium",
+            "fr": "Moyenne"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "low",
+          "label": {
+            "en": "Low",
+            "fr": "Basse"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "label": {
+        "en": "Group",
+        "fr": "Groupe"
+      },
+      "options": [
+        {
+          "id": "a",
+          "label": {
+            "en": "Group A",
+            "fr": "Groupe A"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "b",
+          "label": {
+            "en": "Group B",
+            "fr": "Groupe B"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        },
+        {
+          "id": "c",
+          "label": {
+            "en": "Group C",
+            "fr": "Groupe C"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {}
+        }
+      ]
+    },
+    {
+      "id": "category",
+      "label": {
+        "en": "Category",
+        "fr": "Catégorie"
+      },
+      "options": [
+        {
+          "id": "feature",
+          "label": {
+            "en": "Feature",
+            "fr": "Fonctionnalité"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "code": "FEAT"
+          }
+        },
+        {
+          "id": "bug",
+          "label": {
+            "en": "Bug",
+            "fr": "Anomalie"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "code": "BUG"
+          }
+        },
+        {
+          "id": "improvement",
+          "label": {
+            "en": "Improvement",
+            "fr": "Amélioration"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "code": "IMP"
+          }
+        },
+        {
+          "id": "question",
+          "label": {
+            "en": "Question",
+            "fr": "Question"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "code": "Q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "activity_type",
+      "label": {
+        "en": "Activity type",
+        "fr": "Type d'activité"
+      },
+      "options": [
+        {
+          "id": "meeting",
+          "label": {
+            "en": "Meeting",
+            "fr": "Réunion"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "color": "#4A90D9",
+            "load": 10
+          }
+        },
+        {
+          "id": "work",
+          "label": {
+            "en": "Work",
+            "fr": "Travail"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "color": "#27AE60",
+            "load": 50
+          }
+        },
+        {
+          "id": "review",
+          "label": {
+            "en": "Review",
+            "fr": "Revue"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "color": "#E0A83F",
+            "load": 20
+          }
+        },
+        {
+          "id": "support",
+          "label": {
+            "en": "Support",
+            "fr": "Support"
+          },
+          "active": true,
+          "semantic": null,
+          "attrs": {
+            "color": "#1ABC9C",
+            "load": 20
+          }
+        }
+      ]
+    }
+  ],
+  "entities": {
+    "task": {
+      "label": {
+        "en": "Task",
+        "fr": "Tâche"
+      },
+      "id": {
+        "template": "TASK-{seq:5}",
+        "scope": "global",
+        "recalculate_on_change": false
+      },
+      "fields": [
+        {
+          "key": "title",
+          "label": {
+            "en": "Title",
+            "fr": "Titre"
+          },
+          "type": "short_text",
+          "order": 10,
+          "required": true,
+          "role": "title",
+          "searchable": true,
+          "params": {
+            "max_length": 120
+          },
+          "filterable": false
+        },
+        {
+          "key": "status",
+          "label": {
+            "en": "Status",
+            "fr": "Statut"
+          },
+          "type": "select",
+          "order": 20,
+          "required": true,
+          "optionset": "status",
+          "default": "todo",
+          "role": "status",
+          "searchable": true,
+          "visibility": {
+            "list": true,
+            "create": false,
+            "detail": true
+          }
+        },
+        {
+          "key": "priority",
+          "label": {
+            "en": "Priority",
+            "fr": "Priorité"
+          },
+          "type": "select",
+          "order": 30,
+          "optionset": "priority",
+          "searchable": true
+        },
+        {
+          "key": "category",
+          "label": {
+            "en": "Type",
+            "fr": "Type"
+          },
+          "type": "select",
+          "order": 40,
+          "optionset": "category",
+          "searchable": true
+        },
+        {
+          "key": "assignee",
+          "label": {
+            "en": "Assignee",
+            "fr": "Responsable"
+          },
+          "type": "person",
+          "order": 50,
+          "role": "resource",
+          "searchable": true
+        },
+        {
+          "key": "due_date",
+          "label": {
+            "en": "Due date",
+            "fr": "Échéance"
+          },
+          "type": "date",
+          "order": 60
+        },
+        {
+          "key": "description",
+          "label": {
+            "en": "Description",
+            "fr": "Description"
+          },
+          "type": "long_text",
+          "order": 70,
+          "searchable": true,
+          "filterable": false,
+          "sortable": false,
+          "visibility": {
+            "list": true,
+            "create": true,
+            "detail": true
+          }
+        },
+        {
+          "key": "group",
+          "label": {
+            "en": "Group",
+            "fr": "Groupe"
+          },
+          "type": "select",
+          "order": 45,
+          "optionset": "group",
+          "searchable": true
+        },
+        {
+          "key": "requester",
+          "label": {
+            "en": "Requester",
+            "fr": "Demandeur"
+          },
+          "type": "short_text",
+          "order": 52,
+          "searchable": true,
+          "visibility": {
+            "list": true,
+            "create": false,
+            "detail": true
+          }
+        },
+        {
+          "key": "external_ref",
+          "label": {
+            "en": "External reference",
+            "fr": "Référence externe"
+          },
+          "type": "short_text",
+          "order": 54,
+          "searchable": true,
+          "visibility": {
+            "list": true,
+            "create": false,
+            "detail": true
+          },
+          "filterable": false
+        },
+        {
+          "key": "review",
+          "label": {
+            "en": "Review",
+            "fr": "Avis"
+          },
+          "type": "short_text",
+          "order": 56,
+          "searchable": true,
+          "visibility": {
+            "list": true,
+            "create": false,
+            "detail": true
+          },
+          "filterable": false
+        }
+      ]
+    },
+    "activity": {
+      "label": {
+        "en": "Activity",
+        "fr": "Activité"
+      },
+      "id": {
+        "template": null,
+        "scope": "global",
+        "recalculate_on_change": false
+      },
+      "fields": [
+        {
+          "key": "activity_type",
+          "label": {
+            "en": "Activity type",
+            "fr": "Type d'activité"
+          },
+          "type": "select",
+          "order": 10,
+          "required": true,
+          "optionset": "activity_type",
+          "role": "category"
+        },
+        {
+          "key": "start_date",
+          "label": {
+            "en": "Start",
+            "fr": "Début"
+          },
+          "type": "date",
+          "order": 20,
+          "required": true,
+          "role": "start"
+        },
+        {
+          "key": "end_date",
+          "label": {
+            "en": "End",
+            "fr": "Fin"
+          },
+          "type": "date",
+          "order": 30,
+          "required": true,
+          "role": "end"
+        },
+        {
+          "key": "load",
+          "label": {
+            "en": "Load (%)",
+            "fr": "Charge (%)"
+          },
+          "type": "integer",
+          "order": 40,
+          "role": "load",
+          "params": {
+            "min": 0,
+            "max": 100
+          }
+        },
+        {
+          "key": "reference",
+          "label": {
+            "en": "Reference",
+            "fr": "Référence"
+          },
+          "type": "short_text",
+          "order": 50,
+          "searchable": true,
+          "role": "label"
+        },
+        {
+          "key": "notes",
+          "label": {
+            "en": "Notes",
+            "fr": "Notes"
+          },
+          "type": "long_text",
+          "order": 60,
+          "filterable": false,
+          "sortable": false
+        }
+      ]
+    },
+    "person": {
+      "label": {
+        "en": "Person",
+        "fr": "Personne"
+      },
+      "id": {
+        "template": null,
+        "scope": "global",
+        "recalculate_on_change": false
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": {
+            "en": "Name",
+            "fr": "Nom"
+          },
+          "type": "short_text",
+          "order": 10,
+          "required": true,
+          "role": "title",
+          "searchable": true
+        },
+        {
+          "key": "email",
+          "label": {
+            "en": "Email",
+            "fr": "E-mail"
+          },
+          "type": "short_text",
+          "order": 20,
+          "filterable": false
+        },
+        {
+          "key": "active",
+          "label": {
+            "en": "Active",
+            "fr": "Actif"
+          },
+          "type": "checkbox",
+          "order": 30,
+          "default": true,
+          "role": "active"
+        }
+      ]
+    },
+    "absence": {
+      "label": {
+        "en": "Absence",
+        "fr": "Absence"
+      },
+      "id": {
+        "template": null,
+        "scope": "global",
+        "recalculate_on_change": false
+      },
+      "fields": [
+        {
+          "key": "person",
+          "label": {
+            "en": "Person",
+            "fr": "Personne"
+          },
+          "type": "person",
+          "order": 10,
+          "required": true,
+          "role": "resource"
+        },
+        {
+          "key": "start_date",
+          "label": {
+            "en": "Start",
+            "fr": "Début"
+          },
+          "type": "date",
+          "order": 20,
+          "required": true,
+          "role": "start"
+        },
+        {
+          "key": "end_date",
+          "label": {
+            "en": "End",
+            "fr": "Fin"
+          },
+          "type": "date",
+          "order": 30,
+          "required": true,
+          "role": "end"
+        },
+        {
+          "key": "comment",
+          "label": {
+            "en": "Comment",
+            "fr": "Commentaire"
+          },
+          "type": "short_text",
+          "order": 40,
+          "filterable": false
+        }
+      ]
+    }
+  },
+  "settings": {
+    "admins": []
+  }
+}

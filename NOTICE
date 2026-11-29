@@ -1,0 +1,12 @@
+TeamTask
+Copyright 2026 The TeamTask contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software:
+
+DayPilot Lite (gui/vendor/daypilot-all.src.js)
+  Copyright (c) 2005 - 2026 Annpoint s.r.o. — https://www.daypilot.org/
+  Licensed under the Apache License, Version 2.0.
+  This copy has been modified for the TeamTask project; the modification is
+  stated in the header of the file, as required by the license.

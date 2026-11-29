@@ -1,0 +1,30 @@
+# Données d'exécution (jamais versionnées)
+*.db
+*.db-wal
+*.db-shm
+param/
+SYNC_DATA/
+.env
+.env.*
+
+# Liste locale de termes interdits (noms, organisation…) — propre à chaque contributeur
+.hygiene-denylist.txt
+.ruff_cache/
+
+# Python / outils
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Packaging
+build/
+dist/
+
+# Dépendances de test JS (optionnelles)
+node_modules/
+data/
+
+# Private configuration exports (keep them outside the repository)
+*.private.json
