@@ -65,6 +65,20 @@ class SyncEngine:
     def reset(self):
         """Vide le cache local (nouveau dossier de synchronisation) : tout sera rejoué depuis le dossier."""
         self.records.clear()
+        self._forget_progress()
+
+    def rebuild(self):
+        """
+        Supprime le fichier de la base locale, la recrée vide, puis rejoue tout le dossier
+        (instantané + fichiers). Retourne le rapport de verify_consistency().
+        """
+        self.records.recreate()
+        self._forget_progress()
+        self.schema_provider(force=True)                 # recharge la configuration partagée
+        self.pull()
+        return self.verify_consistency()
+
+    def _forget_progress(self):
         self._processed = set()
         self._snapshot_signature = None
 

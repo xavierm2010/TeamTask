@@ -73,6 +73,7 @@ const api = {
     getVersionStatus: () => pywebview.api.get_version_status(),
     checkForUpdates: () => pywebview.api.check_for_updates(),
     checkSyncIntegrity: () => pywebview.api.check_sync_integrity(),
+    resetLocalCache: () => pywebview.api.reset_local_cache(),
 };
 
 // ==========================================

@@ -50,6 +50,12 @@ number; no 9999 limit; the folder is only listed on first use.
 `check_sync_integrity` rebuilds the folder state (snapshot + files) in a temporary database and compares record ids
 with the local cache: records only in the folder / only in the cache are reported.
 
+The check runs at startup and every 5 minutes. When a discrepancy is found, a toast shows how many records differ and
+offers a reset button. After confirmation, `reset_local_cache` deletes the local database file, recreates it empty,
+reloads the shared schema and replays the folder (snapshot + files), then runs the check again. This is the same as
+closing TeamTask, deleting the local database and starting again. The shared folder is never modified, so changes
+that exist only in the local cache are lost.
+
 ## Changing the sync folder
 
 A folder is its own data set: the local cache is cleared and replayed from the new folder.

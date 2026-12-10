@@ -119,13 +119,42 @@ async function checkSyncIntegrity() {
         if (nDb) parts.push(TT.t('integrity.missingLocal', { count: nDb }));
         if (nFolder) parts.push(TT.t('integrity.missingFolder', { count: nFolder }));
         showToast(
-            TT.t('integrity.mismatch', { details: parts.join(" ; ") }) +
-            (nDb ? " " + TT.t('integrity.advice') : ""),
+            TT.t('integrity.mismatch', { details: parts.join(" ; ") }) + ".",
             "error",
-            0 // reste affiché jusqu'à fermeture manuelle
+            0, // reste affiché jusqu'à fermeture manuelle
+            { label: TT.t('integrity.advice'), onClick: resetLocalCache }
         );
     } catch (e) {
         showToast(TT.failure("toast.failed.checkIntegrity", e), "error");
+    }
+}
+
+/** Supprime local_cache_v2.db et la reconstruit depuis le dossier de synchronisation. */
+async function resetLocalCache() {
+    const ok = await showConfirm({
+        message: TT.t('integrity.resync')
+    });
+    if (!ok) return;
+
+    setSyncIndicator(true);
+    try {
+        const report = await api.resetLocalCache();
+        lastIntegritySignature = null;
+        await refreshSchema();
+        renderFilterBar();
+        await loadTasks();
+        state.absences = await api.getAbsences();
+        switchView(state.activeView); // recharge la vue affichée
+        if (report && report.ok === false) {
+            showToast(TT.t('integrity.resyncWarning'), "warning");
+            checkSyncIntegrity();
+        } else {
+            showToast(TT.t('integrity.resyncSuccess'), "success");
+        }
+    } catch (e) {
+        showToast(TT.failure("toast.failed.resync", e), "error");
+    } finally {
+        setSyncIndicator(false);
     }
 }
 

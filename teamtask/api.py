@@ -271,3 +271,12 @@ class Api:
 
     def check_sync_integrity(self):
         return self.sync.verify_consistency()
+
+    @require_sync_connection
+    def reset_local_cache(self):
+        """
+        Bouton du toast d'intégrité : supprime local_cache_v2.db, la recrée vide, recharge le schéma
+        partagé puis reconstruit tout depuis le dossier de sync.
+        Équivalent de "couper TeamTask, supprimer la DB, relancer".
+        """
+        return self.sync.rebuild()

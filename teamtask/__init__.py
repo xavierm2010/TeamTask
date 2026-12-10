@@ -16,4 +16,4 @@ Deux notions de version distinctes (ne pas les confondre) :
                            que ce format refuse d'écrire
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
