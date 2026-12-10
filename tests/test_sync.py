@@ -84,6 +84,29 @@ def test_consistency_ok_then_detects_local_only_item(make_api, tmp_path):
     assert report["missing_in_folder"] == {"task": ["orphan-1"]}
 
 
+def test_reset_local_cache_rebuilds_the_db_from_the_folder(make_api, tmp_path):
+    a, b = two_posts(make_api, tmp_path)
+    a.sync.max_files_threshold = 3
+    for i in range(5):
+        a.add_task("Group A", f"t{i}", "2026-12-01")
+    a.check_for_updates()                          # compaction : une partie de l'état n'est plus que dans le snapshot
+    a.add_task("Group A", "after", "2026-12-01")
+    b.check_for_updates()
+    b.records._conn.execute("INSERT INTO records (id, entity, data, created_at, updated_at) "
+                            "VALUES ('orphan-1', 'task', '{}', 'x', 'x')")
+    b.records._conn.execute("DELETE FROM records WHERE id = (SELECT id FROM records WHERE entity = 'task' LIMIT 1)")
+    assert b.check_sync_integrity()["ok"] is False
+
+    report = b.reset_local_cache()
+
+    assert report["ok"] is True
+    assert sorted(t["Desc"] for t in b.get_tasks()) == sorted([f"t{i}" for i in range(5)] + ["after"])
+    assert b.check_for_updates() is False          # rien n'est rejoué deux fois
+    b.add_task("Group A", "new on b", "2026-12-01")   # la base recréée reste utilisable et publiée
+    a.check_for_updates()
+    assert "new on b" in [t["Desc"] for t in a.get_tasks()]
+
+
 def test_unreadable_sync_file_is_quarantined_and_never_blocks(make_api, tmp_path):
     a, b = two_posts(make_api, tmp_path)
     bad = tmp_path / "shared" / "v2" / "events" / "00000000T000000000000Z_x_0001.json"

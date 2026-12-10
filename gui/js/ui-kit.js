@@ -208,10 +208,11 @@ const TOAST_DEFAULT_DURATIONS = {
     warning: 10000,
 };
 
-function showToast(message, type = "info", duration) {
+// action (optionnel) : { label, onClick } -> bouton dans le toast ; un clic ferme le toast puis appelle onClick().
+function showToast(message, type = "info", duration, action) {
     if (duration === undefined) duration = TOAST_DEFAULT_DURATIONS[type] ?? 5000;
     window.dispatchEvent(new CustomEvent("teamtask-toast", {
-        detail: { message, type, duration }
+        detail: { message, type, duration, action }
     }));
 }
 
@@ -237,7 +238,7 @@ class ToastStack extends HTMLElement {
         window.removeEventListener("teamtask-toast", this._onToast);
     }
 
-    _addToast({ message, type, duration }) {
+    _addToast({ message, type, duration, action }) {
         const toast = document.createElement("div");
         toast.className = `toast toast-${TOAST_ICONS[type] ? type : "info"}`;
 
@@ -255,7 +256,19 @@ class ToastStack extends HTMLElement {
         close.setAttribute("aria-label", UIKit.messages.close);
         close.textContent = "✕";
 
-        toast.append(icon, text, close);
+        let actionBtn = null;
+        if (action && action.label && typeof action.onClick === "function") {
+            const body = document.createElement("div");
+            body.className = "toast-body";
+            actionBtn = document.createElement("button");
+            actionBtn.className = "toast-action";
+            actionBtn.type = "button";
+            actionBtn.textContent = action.label;
+            body.append(text, actionBtn);
+            toast.append(icon, body, close);
+        } else {
+            toast.append(icon, text, close);
+        }
         this.appendChild(toast);
         this._bringToFront();
 
@@ -275,6 +288,12 @@ class ToastStack extends HTMLElement {
         };
 
         close.addEventListener("click", dismiss);
+        if (actionBtn) {
+            actionBtn.addEventListener("click", () => {
+                dismiss();
+                action.onClick();
+            });
+        }
         if (duration > 0) setTimeout(dismiss, duration);
     }
 

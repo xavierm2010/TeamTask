@@ -1025,6 +1025,28 @@ toast-stack[popover] {
     color: var(--font);
 }
 
+.toast-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.toast-action {
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+}
+
+.toast-action:hover {
+    background: var(--shadow);
+}
+
 /* Variantes par type : la classe `toast-<type>` est posée sur la notification et sur son icône (voir ui-kit.js) */
 .toast-info { border-left-color: var(--accent); color: var(--accent); }
 .toast-success { border-left-color: var(--success); color: var(--success); }

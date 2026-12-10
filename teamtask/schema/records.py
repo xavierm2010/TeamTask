@@ -8,6 +8,7 @@ libellé ou archiver un champ ne touche donc jamais aux données.
 """
 
 import json
+import os
 import sqlite3
 import threading
 import uuid
@@ -72,16 +73,42 @@ class RecordStore:
         self._pending = []          # événements émis pendant une transaction : publiés au COMMIT, jetés au ROLLBACK
         self.batch_listener = None  # reçoit la liste des événements d'une transaction (un seul fichier de synchro)
         self._applying_remote = False
-        self._conn = sqlite3.connect(str(path), check_same_thread=False, isolation_level=None)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.create_function("tt_fold", 1, _fold, deterministic=True)
-        if str(path) != ":memory:":
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        self._init_schema()
+        self.path = str(path)
+        self._connect()
         self.counters = counters or SqliteCounters(self)
         self.listener = listener
 
     # ---------- infrastructure ----------
+    def _connect(self):
+        self._conn = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.create_function("tt_fold", 1, _fold, deterministic=True)
+        if self.path != ":memory:":
+            self._conn.execute("PRAGMA journal_mode=WAL")
+        self._init_schema()
+
+    def recreate(self):
+        """
+        Ferme la base, supprime son fichier (et ses fichiers -wal / -shm) puis la recrée vide.
+        Le même objet reste utilisé : les références tenues ailleurs (Workspace, SyncEngine, Api) restent valides.
+        """
+        with self._lock:
+            if self._depth:
+                raise RuntimeError("recreate() impossible pendant une transaction")
+            self._conn.close()
+            if self.path != ":memory:":
+                try:
+                    for suffix in ("", "-wal", "-shm"):
+                        if os.path.exists(self.path + suffix):
+                            os.remove(self.path + suffix)
+                except OSError as e:
+                    # Fichier verrouillé (antivirus, autre processus...) : on se contente de la vider.
+                    print(f"[Records] Suppression de la base impossible ({e}) : base vidée à la place")
+                    self._connect()
+                    self.clear()
+                    return
+            self._connect()
+            
     def _init_schema(self):
         self._conn.executescript("""
             CREATE TABLE IF NOT EXISTS records (

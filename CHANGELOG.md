@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 1.1.0 - 10/12/2026
+
+### Features
+- The synchronisation mismatch toast offers a button to reset the local database
+  and rebuild it from the synchronisation folder.
+
 ## 1.0.0 — 29/11/2026
 
 First public release.
